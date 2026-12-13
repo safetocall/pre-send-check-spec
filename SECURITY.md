@@ -9,7 +9,7 @@
 
 ## How to report
 
-Email **hello@safetocall.xyz** with the word `security` in the subject. Please include what you
+Email **security@safetocall.xyz** (the contact in https://safetocall.xyz/.well-known/security.txt), or hello@safetocall.xyz with the word `security` in the subject. Please include what you
 found, how to reproduce it, the version or commit, and what an attacker could do with it.
 
 Please do not open a public issue or pull request for a vulnerability before we have answered.
