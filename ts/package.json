@@ -1,0 +1,18 @@
+{
+  "name": "pre-send-guard",
+  "version": "0.1.0",
+  "description": "Open pre-send check hook for agent wallets: allow / ask_human / block before a transaction is signed. Not an audit.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.18" },
+  "exports": { ".": "./src/index.ts" },
+  "bin": { "safetocall-preflight": "./src/bin.ts" },
+  "files": ["src/"],
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": ["ethereum", "evm", "agents", "wallet", "pre-send", "guardrail"],
+  "dependencies": {}
+}

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "psch-0.1.schema.json",
+  "title": "Pre-send check hook v0.1",
+  "$defs": {
+    "address": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$" },
+    "request": {
+      "type": "object",
+      "required": ["chain_id", "to"],
+      "properties": {
+        "chain_id": { "type": "integer", "minimum": 1 },
+        "from": { "anyOf": [{ "$ref": "#/$defs/address" }, { "type": "null" }] },
+        "to": { "anyOf": [{ "$ref": "#/$defs/address" }, { "type": "null" }] },
+        "value": {
+          "description": "wei; decimal string preferred",
+          "anyOf": [
+            { "type": "string", "pattern": "^(0x[0-9a-fA-F]+|[0-9]+)$" },
+            { "type": "integer", "minimum": 0 }
+          ]
+        },
+        "data": { "type": "string", "pattern": "^0[xX][0-9a-fA-F]*$" }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "required": ["verdict", "not_checked"],
+      "properties": {
+        "verdict": { "enum": ["no_flags_found", "caution", "stop"] },
+        "reason": { "type": "string" },
+        "not_checked": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "complete": { "type": "boolean" },
+        "pending": {
+          "type": "object",
+          "properties": { "retry_after_s": { "type": "number", "minimum": 0 } }
+        },
+        "attestation": { "type": "object", "description": "optional signed verdict; kept, not verified in v0.1" }
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": ["provider", "role", "address", "outcome", "reason"],
+      "properties": {
+        "provider": { "type": "string" },
+        "role": { "enum": ["to", "spender", "operator", "token"] },
+        "address": { "$ref": "#/$defs/address" },
+        "outcome": { "enum": ["allow", "ask_human", "block"] },
+        "reason": { "type": "string" },
+        "verdict": { "enum": ["no_flags_found", "caution", "stop", null] },
+        "complete": { "type": ["boolean", "null"] },
+        "not_checked_count": { "type": ["integer", "null"] },
+        "error": { "type": ["string", "null"] },
+        "elapsed_ms": { "type": "integer", "minimum": 0 },
+        "raw": { "description": "the provider's answer as received (audit record only)" }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "required": ["decision", "reason"],
+      "properties": {
+        "decision": { "enum": ["allow", "ask_human", "block"] },
+        "reason": { "type": "string" },
+        "reasons": { "type": "array", "items": { "type": "string" } },
+        "retry_after_s": { "type": "number", "minimum": 0 },
+        "checks": { "type": "array", "items": { "$ref": "#/$defs/check" } }
+      }
+    },
+    "command_answer": {
+      "description": "stdout of a command hook with a three-word contract (allow / warn / block)",
+      "type": "object",
+      "required": ["decision", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "decision": { "enum": ["allow", "warn", "block"] },
+        "reason": { "type": "string" }
+      }
+    }
+  }
+}

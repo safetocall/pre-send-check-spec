@@ -1,0 +1,967 @@
+{
+  "spec": "psch/0.1",
+  "about": "Conformance vectors for the pre-send check hook. Each vector gives a request, a stub provider table keyed by lower-case address, an optional policy and the expected decision. Stub entries: {answer}, {error: kind}, {timeout: true}, optional delay_ms before answering. An address missing from the table is a provider error.",
+  "default_policy": {
+    "on_caution": "ask_human",
+    "headless": false,
+    "timeout_s": 1.5
+  },
+  "vectors": [
+    {
+      "id": "v01_allow_plain_call",
+      "description": "Contract call that is not an approval; to has no flags and a not_checked list -> allow.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x7777777777777777777777777777777777777777",
+        "value": "0",
+        "data": "0x38ed17390000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000555555555555555555555555555555555555555500000000000000000000000000000000000000000000000000000000693aa368000000000000000000000000000000000000000000000000000000000000000200000000000000000000000022222222222222222222222222222222222222220000000000000000000000006666666666666666666666666666666666666666"
+      },
+      "provider": {
+        "0x7777777777777777777777777777777777777777": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "targets": [
+          [
+            "to",
+            "0x7777777777777777777777777777777777777777"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v02_stop_on_to",
+      "description": "stop on to -> block.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x7777777777777777777777777777777777777777",
+        "value": "0",
+        "data": "0x38ed17390000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000555555555555555555555555555555555555555500000000000000000000000000000000000000000000000000000000693aa368000000000000000000000000000000000000000000000000000000000000000200000000000000000000000022222222222222222222222222222222222222220000000000000000000000006666666666666666666666666666666666666666"
+      },
+      "provider": {
+        "0x7777777777777777777777777777777777777777": {
+          "answer": {
+            "verdict": "stop",
+            "reason": "code changed in the last 24 hours",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "block",
+        "targets": [
+          [
+            "to",
+            "0x7777777777777777777777777777777777777777"
+          ]
+        ],
+        "reason_contains": [
+          "stop"
+        ]
+      }
+    },
+    {
+      "id": "v03_caution_default",
+      "description": "caution -> ask_human under the default policy.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x7777777777777777777777777777777777777777",
+        "value": "0",
+        "data": "0x38ed17390000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000555555555555555555555555555555555555555500000000000000000000000000000000000000000000000000000000693aa368000000000000000000000000000000000000000000000000000000000000000200000000000000000000000022222222222222222222222222222222222222220000000000000000000000006666666666666666666666666666666666666666"
+      },
+      "provider": {
+        "0x7777777777777777777777777777777777777777": {
+          "answer": {
+            "verdict": "caution",
+            "reason": "upgrade authority is a single key",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "ask_human",
+        "targets": [
+          [
+            "to",
+            "0x7777777777777777777777777777777777777777"
+          ]
+        ],
+        "reason_contains": [
+          "caution"
+        ],
+        "retry_after": false
+      }
+    },
+    {
+      "id": "v04_caution_policy_block",
+      "description": "caution with on_caution=block -> block.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x7777777777777777777777777777777777777777",
+        "value": "0",
+        "data": "0x38ed17390000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000555555555555555555555555555555555555555500000000000000000000000000000000000000000000000000000000693aa368000000000000000000000000000000000000000000000000000000000000000200000000000000000000000022222222222222222222222222222222222222220000000000000000000000006666666666666666666666666666666666666666"
+      },
+      "provider": {
+        "0x7777777777777777777777777777777777777777": {
+          "answer": {
+            "verdict": "caution",
+            "reason": "upgrade authority is a single key",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "block"
+      },
+      "policy": {
+        "on_caution": "block"
+      }
+    },
+    {
+      "id": "v05_caution_policy_allow",
+      "description": "caution with on_caution=allow -> allow (the reason stays in the record).",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x7777777777777777777777777777777777777777",
+        "value": "0",
+        "data": "0x38ed17390000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000555555555555555555555555555555555555555500000000000000000000000000000000000000000000000000000000693aa368000000000000000000000000000000000000000000000000000000000000000200000000000000000000000022222222222222222222222222222222222222220000000000000000000000006666666666666666666666666666666666666666"
+      },
+      "provider": {
+        "0x7777777777777777777777777777777777777777": {
+          "answer": {
+            "verdict": "caution",
+            "reason": "upgrade authority is a single key",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason_contains": [
+          "caution"
+        ]
+      },
+      "policy": {
+        "on_caution": "allow"
+      }
+    },
+    {
+      "id": "v06_timeout",
+      "description": "Provider times out -> ask_human with a retry hint, never allow.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x7777777777777777777777777777777777777777",
+        "value": "0",
+        "data": "0x38ed17390000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000555555555555555555555555555555555555555500000000000000000000000000000000000000000000000000000000693aa368000000000000000000000000000000000000000000000000000000000000000200000000000000000000000022222222222222222222222222222222222222220000000000000000000000006666666666666666666666666666666666666666"
+      },
+      "provider": {
+        "0x7777777777777777777777777777777777777777": {
+          "timeout": true
+        }
+      },
+      "expect": {
+        "decision": "ask_human",
+        "retry_after": true
+      }
+    },
+    {
+      "id": "v07_provider_error",
+      "description": "Provider HTTP error -> ask_human.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x7777777777777777777777777777777777777777",
+        "value": "0",
+        "data": "0x38ed17390000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000555555555555555555555555555555555555555500000000000000000000000000000000000000000000000000000000693aa368000000000000000000000000000000000000000000000000000000000000000200000000000000000000000022222222222222222222222222222222222222220000000000000000000000006666666666666666666666666666666666666666"
+      },
+      "provider": {
+        "0x7777777777777777777777777777777777777777": {
+          "error": "http_error"
+        }
+      },
+      "expect": {
+        "decision": "ask_human"
+      }
+    },
+    {
+      "id": "v08_rate_limited",
+      "description": "Provider rate limit (HTTP 429) -> ask_human.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x7777777777777777777777777777777777777777",
+        "value": "0",
+        "data": "0x38ed17390000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000555555555555555555555555555555555555555500000000000000000000000000000000000000000000000000000000693aa368000000000000000000000000000000000000000000000000000000000000000200000000000000000000000022222222222222222222222222222222222222220000000000000000000000006666666666666666666666666666666666666666"
+      },
+      "provider": {
+        "0x7777777777777777777777777777777777777777": {
+          "error": "rate_limited"
+        }
+      },
+      "expect": {
+        "decision": "ask_human",
+        "retry_after": true
+      }
+    },
+    {
+      "id": "v09_partial_answer",
+      "description": "no_flags_found so far but complete=false / pending -> ask_human; retry hint from pending.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x7777777777777777777777777777777777777777",
+        "value": "0",
+        "data": "0x38ed17390000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000555555555555555555555555555555555555555500000000000000000000000000000000000000000000000000000000693aa368000000000000000000000000000000000000000000000000000000000000000200000000000000000000000022222222222222222222222222222222222222220000000000000000000000006666666666666666666666666666666666666666"
+      },
+      "provider": {
+        "0x7777777777777777777777777777777777777777": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "initial answer",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ],
+            "complete": false,
+            "pending": {
+              "retry_after_s": 8
+            }
+          }
+        }
+      },
+      "expect": {
+        "decision": "ask_human",
+        "reason_contains": [
+          "not complete"
+        ],
+        "retry_after": true
+      }
+    },
+    {
+      "id": "v10_missing_not_checked",
+      "description": "no_flags_found without a not_checked list -> ask_human.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x7777777777777777777777777777777777777777",
+        "value": "0",
+        "data": "0x38ed17390000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000555555555555555555555555555555555555555500000000000000000000000000000000000000000000000000000000693aa368000000000000000000000000000000000000000000000000000000000000000200000000000000000000000022222222222222222222222222222222222222220000000000000000000000006666666666666666666666666666666666666666"
+      },
+      "provider": {
+        "0x7777777777777777777777777777777777777777": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "x"
+          }
+        }
+      },
+      "expect": {
+        "decision": "ask_human",
+        "reason_contains": [
+          "not_checked"
+        ]
+      }
+    },
+    {
+      "id": "v11_unknown_verdict",
+      "description": "A verdict outside no_flags_found/caution/stop (here 'safe') -> ask_human.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x7777777777777777777777777777777777777777",
+        "value": "0",
+        "data": "0x38ed17390000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000555555555555555555555555555555555555555500000000000000000000000000000000000000000000000000000000693aa368000000000000000000000000000000000000000000000000000000000000000200000000000000000000000022222222222222222222222222222222222222220000000000000000000000006666666666666666666666666666666666666666"
+      },
+      "provider": {
+        "0x7777777777777777777777777777777777777777": {
+          "answer": {
+            "verdict": "safe",
+            "reason": "x",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "ask_human",
+        "reason_contains": [
+          "no usable verdict"
+        ]
+      }
+    },
+    {
+      "id": "v12_malformed_answer",
+      "description": "Answer is not an object -> ask_human.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x7777777777777777777777777777777777777777",
+        "value": "0",
+        "data": "0x38ed17390000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000555555555555555555555555555555555555555500000000000000000000000000000000000000000000000000000000693aa368000000000000000000000000000000000000000000000000000000000000000200000000000000000000000022222222222222222222222222222222222222220000000000000000000000006666666666666666666666666666666666666666"
+      },
+      "provider": {
+        "0x7777777777777777777777777777777777777777": {
+          "answer": "ok"
+        }
+      },
+      "expect": {
+        "decision": "ask_human"
+      }
+    },
+    {
+      "id": "v13_approve_spender_stop",
+      "description": "approve: the spender is decoded and checked; stop on the spender -> block.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x2222222222222222222222222222222222222222",
+        "value": "0",
+        "data": "0x095ea7b30000000000000000000000003333333333333333333333333333333333333333ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "provider": {
+        "0x2222222222222222222222222222222222222222": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        },
+        "0x3333333333333333333333333333333333333333": {
+          "answer": {
+            "verdict": "stop",
+            "reason": "code changed in the last 24 hours",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "block",
+        "targets": [
+          [
+            "to",
+            "0x2222222222222222222222222222222222222222"
+          ],
+          [
+            "spender",
+            "0x3333333333333333333333333333333333333333"
+          ]
+        ],
+        "reason_contains": [
+          "spender"
+        ]
+      }
+    },
+    {
+      "id": "v14_increase_allowance_spender_caution",
+      "description": "increaseAllowance: caution on the spender -> ask_human.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x2222222222222222222222222222222222222222",
+        "value": "0",
+        "data": "0x39509351000000000000000000000000333333333333333333333333333333333333333300000000000000000000000000000000000000000000000000000000000f4240"
+      },
+      "provider": {
+        "0x2222222222222222222222222222222222222222": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        },
+        "0x3333333333333333333333333333333333333333": {
+          "answer": {
+            "verdict": "caution",
+            "reason": "upgrade authority is a single key",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "ask_human",
+        "targets": [
+          [
+            "to",
+            "0x2222222222222222222222222222222222222222"
+          ],
+          [
+            "spender",
+            "0x3333333333333333333333333333333333333333"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v15_permit_2612_spender",
+      "description": "EIP-2612 permit: spender is argument 2; stop -> block.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x2222222222222222222222222222222222222222",
+        "value": "0",
+        "data": "0xd505accf0000000000000000000000005555555555555555555555555555555555555555000000000000000000000000333333333333333333333333333333333333333300000000000000000000000000000000000000000000000000000000000003e800000000000000000000000000000000000000000000000000000000693aa368000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "provider": {
+        "0x2222222222222222222222222222222222222222": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        },
+        "0x3333333333333333333333333333333333333333": {
+          "answer": {
+            "verdict": "stop",
+            "reason": "code changed in the last 24 hours",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "block",
+        "targets": [
+          [
+            "to",
+            "0x2222222222222222222222222222222222222222"
+          ],
+          [
+            "spender",
+            "0x3333333333333333333333333333333333333333"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v16_permit_dai_spender",
+      "description": "DAI-style permit: spender is argument 2; all no flags -> allow.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x2222222222222222222222222222222222222222",
+        "value": "0",
+        "data": "0x8fcbaf0c00000000000000000000000055555555555555555555555555555555555555550000000000000000000000003333333333333333333333333333333333333333000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000693aa3680000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "provider": {
+        "0x2222222222222222222222222222222222222222": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        },
+        "0x3333333333333333333333333333333333333333": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "targets": [
+          [
+            "to",
+            "0x2222222222222222222222222222222222222222"
+          ],
+          [
+            "spender",
+            "0x3333333333333333333333333333333333333333"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v17_set_approval_for_all_operator",
+      "description": "setApprovalForAll: the operator is checked; stop -> block.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x2222222222222222222222222222222222222222",
+        "value": "0",
+        "data": "0xa22cb46500000000000000000000000033333333333333333333333333333333333333330000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "provider": {
+        "0x2222222222222222222222222222222222222222": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        },
+        "0x3333333333333333333333333333333333333333": {
+          "answer": {
+            "verdict": "stop",
+            "reason": "code changed in the last 24 hours",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "block",
+        "targets": [
+          [
+            "to",
+            "0x2222222222222222222222222222222222222222"
+          ],
+          [
+            "operator",
+            "0x3333333333333333333333333333333333333333"
+          ]
+        ],
+        "reason_contains": [
+          "operator"
+        ]
+      }
+    },
+    {
+      "id": "v18_allowance_approve_token_spender",
+      "description": "Allowance approve with token and spender (selector 0x87517c45): both are checked; all no flags -> allow.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+        "value": "0",
+        "data": "0x87517c450000000000000000000000002222222222222222222222222222222222222222000000000000000000000000333333333333333333333333333333333333333300000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000000000000000000000693aa368"
+      },
+      "provider": {
+        "0x000000000022d473030f116ddee9f6b43ac78ba3": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        },
+        "0x2222222222222222222222222222222222222222": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        },
+        "0x3333333333333333333333333333333333333333": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "targets": [
+          [
+            "to",
+            "0x000000000022D473030F116dDEE9F6B43aC78BA3"
+          ],
+          [
+            "token",
+            "0x2222222222222222222222222222222222222222"
+          ],
+          [
+            "spender",
+            "0x3333333333333333333333333333333333333333"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v19_signature_permit_single",
+      "description": "Signature-allowance permit, single form (selector 0x2b67b570): token and spender are decoded; stop on the spender -> block.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+        "value": "0",
+        "data": "0x2b67b5700000000000000000000000005555555555555555555555555555555555555555000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000000000000000000000693aa3680000000000000000000000000000000000000000000000000000000000000000000000000000000000000000333333333333333333333333333333333333333300000000000000000000000000000000000000000000000000000000693aa368000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000021234000000000000000000000000000000000000000000000000000000000000"
+      },
+      "provider": {
+        "0x000000000022d473030f116ddee9f6b43ac78ba3": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        },
+        "0x2222222222222222222222222222222222222222": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        },
+        "0x3333333333333333333333333333333333333333": {
+          "answer": {
+            "verdict": "stop",
+            "reason": "code changed in the last 24 hours",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "block",
+        "targets": [
+          [
+            "to",
+            "0x000000000022D473030F116dDEE9F6B43aC78BA3"
+          ],
+          [
+            "token",
+            "0x2222222222222222222222222222222222222222"
+          ],
+          [
+            "spender",
+            "0x3333333333333333333333333333333333333333"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v20_signature_permit_batch",
+      "description": "Signature-allowance permit, batch form (selector 0x2a2d80d1): every token and the spender are checked; caution on one token -> ask_human.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+        "value": "0",
+        "data": "0x2a2d80d10000000000000000000000005555555555555555555555555555555555555555000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000000060000000000000000000000000333333333333333333333333333333333333333300000000000000000000000000000000000000000000000000000000693aa3680000000000000000000000000000000000000000000000000000000000000002000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000000000000000000000693aa36800000000000000000000000000000000000000000000000000000000000000000000000000000000000000006666666666666666666666666666666666666666000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000693aa368000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000021234000000000000000000000000000000000000000000000000000000000000"
+      },
+      "provider": {
+        "0x000000000022d473030f116ddee9f6b43ac78ba3": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        },
+        "0x2222222222222222222222222222222222222222": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        },
+        "0x6666666666666666666666666666666666666666": {
+          "answer": {
+            "verdict": "caution",
+            "reason": "upgrade authority is a single key",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        },
+        "0x3333333333333333333333333333333333333333": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "ask_human",
+        "targets": [
+          [
+            "to",
+            "0x000000000022D473030F116dDEE9F6B43aC78BA3"
+          ],
+          [
+            "token",
+            "0x2222222222222222222222222222222222222222"
+          ],
+          [
+            "token",
+            "0x6666666666666666666666666666666666666666"
+          ],
+          [
+            "spender",
+            "0x3333333333333333333333333333333333333333"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v21_approval_calldata_truncated",
+      "description": "Known approval selector whose calldata does not decode -> ask_human (spender unknown).",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x2222222222222222222222222222222222222222",
+        "value": "0",
+        "data": "0x095ea7b3000000000000000000000000333333"
+      },
+      "provider": {
+        "0x2222222222222222222222222222222222222222": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "ask_human",
+        "targets": [
+          [
+            "to",
+            "0x2222222222222222222222222222222222222222"
+          ]
+        ],
+        "reason_contains": [
+          "calldata not decoded"
+        ]
+      }
+    },
+    {
+      "id": "v22_truncated_but_to_stop",
+      "description": "Calldata does not decode, but to is stop -> block (a stop always wins).",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x2222222222222222222222222222222222222222",
+        "value": "0",
+        "data": "0x095ea7b3000000000000000000000000333333"
+      },
+      "provider": {
+        "0x2222222222222222222222222222222222222222": {
+          "answer": {
+            "verdict": "stop",
+            "reason": "code changed in the last 24 hours",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "block"
+      }
+    },
+    {
+      "id": "v23_headless_timeout",
+      "description": "Timeout with headless=true (nobody to ask) -> block with a retry hint.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x7777777777777777777777777777777777777777",
+        "value": "0",
+        "data": "0x38ed17390000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000555555555555555555555555555555555555555500000000000000000000000000000000000000000000000000000000693aa368000000000000000000000000000000000000000000000000000000000000000200000000000000000000000022222222222222222222222222222222222222220000000000000000000000006666666666666666666666666666666666666666"
+      },
+      "provider": {
+        "0x7777777777777777777777777777777777777777": {
+          "timeout": true
+        }
+      },
+      "expect": {
+        "decision": "block",
+        "reason_contains": [
+          "headless"
+        ],
+        "retry_after": true
+      },
+      "policy": {
+        "headless": true
+      }
+    },
+    {
+      "id": "v24_stop_beats_error",
+      "description": "One address errors, another is stop -> block.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x2222222222222222222222222222222222222222",
+        "value": "0",
+        "data": "0x095ea7b30000000000000000000000003333333333333333333333333333333333333333ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "provider": {
+        "0x2222222222222222222222222222222222222222": {
+          "error": "network"
+        },
+        "0x3333333333333333333333333333333333333333": {
+          "answer": {
+            "verdict": "stop",
+            "reason": "code changed in the last 24 hours",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "block"
+      }
+    },
+    {
+      "id": "v25_contract_creation",
+      "description": "No to (contract creation) -> ask_human: nothing to check.",
+      "request": {
+        "chain_id": 8453,
+        "to": null,
+        "value": "0",
+        "data": "0x6080"
+      },
+      "provider": {},
+      "expect": {
+        "decision": "ask_human",
+        "targets": []
+      }
+    },
+    {
+      "id": "v26_invalid_request",
+      "description": "chain_id is not a number -> ask_human, never allow.",
+      "request": {
+        "chain_id": "base",
+        "to": "0x7777777777777777777777777777777777777777",
+        "value": "0",
+        "data": "0x"
+      },
+      "provider": {
+        "0x7777777777777777777777777777777777777777": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "ask_human",
+        "reason_contains": [
+          "request not understood"
+        ]
+      }
+    },
+    {
+      "id": "v27_hex_value_plain_call",
+      "description": "value given as hex is accepted; no calldata -> only to is checked.",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x7777777777777777777777777777777777777777",
+        "value": "0x0de0b6b3a7640000",
+        "data": "0x"
+      },
+      "provider": {
+        "0x7777777777777777777777777777777777777777": {
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "targets": [
+          [
+            "to",
+            "0x7777777777777777777777777777777777777777"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v28_slow_provider_budget",
+      "description": "Provider slower than the guard's time budget -> ask_human (budget 0.2 s, provider 1 s).",
+      "request": {
+        "chain_id": 8453,
+        "to": "0x7777777777777777777777777777777777777777",
+        "value": "0",
+        "data": "0x38ed17390000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000555555555555555555555555555555555555555500000000000000000000000000000000000000000000000000000000693aa368000000000000000000000000000000000000000000000000000000000000000200000000000000000000000022222222222222222222222222222222222222220000000000000000000000006666666666666666666666666666666666666666"
+      },
+      "provider": {
+        "0x7777777777777777777777777777777777777777": {
+          "delay_ms": 1000,
+          "answer": {
+            "verdict": "no_flags_found",
+            "reason": "no warning signal in the checks that ran",
+            "not_checked": [
+              "business logic and economic bugs (this is not an audit)",
+              "phishing sites, stolen keys and plain transfers"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "decision": "ask_human",
+        "retry_after": true
+      },
+      "policy": {
+        "timeout_s": 0.2
+      }
+    }
+  ]
+}

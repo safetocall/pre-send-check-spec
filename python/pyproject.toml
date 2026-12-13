@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pre-send-guard"
+version = "0.1.0"
+description = "Open pre-send check hook for agent wallets: allow / ask_human / block before a transaction is signed. Not an audit."
+readme = "../README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["ethereum", "evm", "agents", "wallet", "pre-send", "guardrail"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+]
+
+[project.scripts]
+safetocall-preflight = "pre_send_guard.cli:main"
+
+[tool.setuptools]
+packages = ["pre_send_guard"]
